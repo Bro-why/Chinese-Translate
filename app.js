@@ -1,11 +1,14 @@
 const input = document.querySelector('#translation-input');
 const translateButton = document.querySelector('#translate-button');
 const secondButton = document.querySelector('#second-button');
+const flagButton = document.querySelector('#flag-button');
 const answer = document.querySelector('#answer');
 const status = document.querySelector('#status');
+const flagStatus = document.querySelector('#flag-status');
 const savedList = document.querySelector('#saved-list');
 const languageToggle = document.querySelector('#language-toggle');
 let lastText = '';
+let lastAnswer = '';
 let language = localStorage.getItem('uiLanguage') || 'en';
 
 const words = {
@@ -15,7 +18,7 @@ const words = {
     inputTitle: 'Type words or a phrase', direction: 'English → 中文', inputPlaceholder: 'Example: Please bring your homework tomorrow.', inputLabel: 'Words to translate', safetyLabel: 'Safety reminder',
     translate: 'Translate and explain', ready: 'Ready', inputNeeded: 'Type a word or phrase first.', thinking: 'Thinking…',
     answerTitle: 'Family-friendly answer', difference: 'Translation + summary', answerPlaceholder: 'Your Chinese translation and simple summary will appear here.',
-    secondVersion: 'Get a second summary', savedTitle: 'Saved on this computer', savedNote: 'Saves on this computer only for now.',
+    secondVersion: 'Get a second summary', flag: 'Flag as incorrect', flagged: 'Flag saved', flagConfirmation: 'Saved locally for future review.', savedTitle: 'Saved on this computer', savedNote: 'Saves on this computer only for now.',
     tryAgain: 'Please try again.', toggle: '中文', language: 'en', title: 'Chinese Translate',
   },
   zh: {
@@ -24,7 +27,7 @@ const words = {
     inputTitle: '输入单词或短语', direction: '英文 → 中文', inputPlaceholder: '例如：请明天带上你的作业。', inputLabel: '要翻译的文字', safetyLabel: '安全提醒',
     translate: '翻译并解释', ready: '准备好了', inputNeeded: '请先输入单词或短语。', thinking: '思考中…',
     answerTitle: '适合家庭理解的答案', difference: '翻译 + 总结', answerPlaceholder: '中文翻译和简单总结会显示在这里。',
-    secondVersion: '获取第二个总结', savedTitle: '保存在这台电脑上', savedNote: '目前只保存在这台电脑上。',
+    secondVersion: '获取第二个总结', flag: '标记为翻译错误', flagged: '已标记', flagConfirmation: '已保存到本地，供以后查看。', savedTitle: '保存在这台电脑上', savedNote: '目前只保存在这台电脑上。',
     tryAgain: '请再试一次。', toggle: 'English', language: 'zh', title: '中文翻译',
   },
 };
@@ -42,6 +45,8 @@ function setLanguage(nextLanguage) {
   document.querySelectorAll('[data-i18n-label]').forEach(element => { element.setAttribute('aria-label', current[element.dataset.i18nLabel]); });
   document.querySelectorAll('[data-i18n-aria]').forEach(element => { element.setAttribute('aria-label', current[element.dataset.i18nAria]); });
   languageToggle.textContent = current.toggle;
+  flagButton.textContent = current.flag;
+  document.querySelectorAll('.flag-saved').forEach(button => { button.textContent = current.flag; });
   if (answer.classList.contains('empty')) answer.textContent = current.answerPlaceholder;
   if (status.textContent !== 'Thinking…' && status.textContent !== '思考中…') status.textContent = current.ready;
 }
@@ -56,11 +61,21 @@ function renderSaved() {
   savedList.innerHTML = '';
   for (const item of saved) {
     const li = document.createElement('li');
-    li.innerHTML = `<strong></strong><span></span>`;
+    li.innerHTML = `<strong></strong><span></span><button class="flag-saved" type="button"></button>`;
     li.querySelector('strong').textContent = item.text;
     li.querySelector('span').textContent = item.answer;
+    const savedFlagButton = li.querySelector('.flag-saved');
+    savedFlagButton.textContent = t('flag');
+    savedFlagButton.addEventListener('click', () => flagTranslation(item, savedFlagButton));
     savedList.appendChild(li);
   }
+}
+
+function flagTranslation(item, button) {
+  translateStorage.flagItem(item);
+  button.disabled = true;
+  button.textContent = t('flagged');
+  flagStatus.textContent = t('flagConfirmation');
 }
 
 async function translate(secondVersion = false) {
@@ -78,11 +93,15 @@ async function translate(secondVersion = false) {
     const body = await response.json();
     if (!response.ok) throw body.error || new Error('The AI could not answer right now.');
     lastText = text;
+    lastAnswer = body.answer;
     showAnswer(body.answer);
     translateStorage.saveItem({ text, answer: body.answer });
     renderSaved();
     status.textContent = t('ready');
     secondButton.hidden = false;
+    flagButton.hidden = false;
+    flagButton.disabled = false;
+    flagStatus.textContent = '';
   } catch (error) {
     showAnswer(error.message || 'The AI could not answer right now. Please check the internet.');
     status.textContent = t('tryAgain');
@@ -94,6 +113,7 @@ async function translate(secondVersion = false) {
 
 translateButton.addEventListener('click', () => translate(false));
 secondButton.addEventListener('click', () => translate(true));
+flagButton.addEventListener('click', () => flagTranslation({ text: lastText, answer: lastAnswer }, flagButton));
 input.addEventListener('keydown', event => { if (event.key === 'Enter') translate(false); });
 languageToggle.addEventListener('click', () => setLanguage(language === 'en' ? 'zh' : 'en'));
 setLanguage(language);

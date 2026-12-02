@@ -17,13 +17,13 @@ The local command remains `node server.js`. Browser saving still uses localStora
 ## What’s done
 
 - Version 1 MVP: translate a phrase into Chinese, receive a simple family-friendly summary, and request a second version.
+- Users can flag an incorrect translation; flags are saved in browser localStorage for future review only.
 - Safety reminder is shown for medical, emergency, food-allergy, and safety information.
 - Saves on this computer only for now. Browser saving is kept in `storage.js` so it can be replaced with a database later.
 - Sample items use made-up text only.
 
 ## Maybe Later
 
-- Flag incorrect translations to improve the AI’s learning.
 - Glossary of common phrases for daily conversations.
 - Cultural tips related to translated content.
 - Warning to verify important information with a trusted adult.
