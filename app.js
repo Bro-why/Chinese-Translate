@@ -2,7 +2,8 @@ const input = document.querySelector('#translation-input');
 const translateButton = document.querySelector('#translate-button');
 const secondButton = document.querySelector('#second-button');
 const flagButton = document.querySelector('#flag-button');
-const answer = document.querySelector('#answer');
+const translationResult = document.querySelector('#translation-result');
+const summaryResult = document.querySelector('#summary-result');
 const status = document.querySelector('#status');
 const flagStatus = document.querySelector('#flag-status');
 const savedList = document.querySelector('#saved-list');
@@ -17,7 +18,7 @@ const words = {
     safety: 'Check medical, emergency, food-allergy, and safety information with a trusted adult or professional.',
     inputTitle: 'Type words or a phrase', direction: 'English → 中文', inputPlaceholder: 'Example: Please bring your homework tomorrow.', inputLabel: 'Words to translate', safetyLabel: 'Safety reminder',
     translate: 'Translate and explain', ready: 'Ready', inputNeeded: 'Type a word or phrase first.', thinking: 'Thinking…',
-    answerTitle: 'Family-friendly answer', difference: 'Translation + summary', answerPlaceholder: 'Your Chinese translation and simple summary will appear here.',
+    answerTitle: 'Family-friendly answer', difference: 'Translation + summary', translationLabel: 'Chinese translation', translationPlaceholder: 'Your Chinese translation will appear here.', summaryLabel: 'Simple summary', summaryPlaceholder: 'A simple summary will appear here.',
     secondVersion: 'Get a second summary', flag: 'Flag as incorrect', flagged: 'Flag saved', flagConfirmation: 'Saved locally for future review.', savedTitle: 'Saved on this computer', savedNote: 'Saves on this computer only for now.',
     tryAgain: 'Please try again.', toggle: '中文', language: 'en', title: 'Chinese Translate',
   },
@@ -26,7 +27,7 @@ const words = {
     safety: '医疗、紧急、食物过敏和安全信息，请向可信任的成年人或专业人士确认。',
     inputTitle: '输入单词或短语', direction: '英文 → 中文', inputPlaceholder: '例如：请明天带上你的作业。', inputLabel: '要翻译的文字', safetyLabel: '安全提醒',
     translate: '翻译并解释', ready: '准备好了', inputNeeded: '请先输入单词或短语。', thinking: '思考中…',
-    answerTitle: '适合家庭理解的答案', difference: '翻译 + 总结', answerPlaceholder: '中文翻译和简单总结会显示在这里。',
+    answerTitle: '适合家庭理解的答案', difference: '翻译 + 总结', translationLabel: '中文翻译', translationPlaceholder: '中文翻译会显示在这里。', summaryLabel: '简单总结', summaryPlaceholder: '简单总结会显示在这里。',
     secondVersion: '获取第二个总结', flag: '标记为翻译错误', flagged: '已标记', flagConfirmation: '已保存到本地，供以后查看。', savedTitle: '保存在这台电脑上', savedNote: '目前只保存在这台电脑上。',
     tryAgain: '请再试一次。', toggle: 'English', language: 'zh', title: '中文翻译',
   },
@@ -47,13 +48,26 @@ function setLanguage(nextLanguage) {
   languageToggle.textContent = current.toggle;
   flagButton.textContent = current.flag;
   document.querySelectorAll('.flag-saved').forEach(button => { button.textContent = current.flag; });
-  if (answer.classList.contains('empty')) answer.textContent = current.answerPlaceholder;
+  if (translationResult.classList.contains('empty')) translationResult.textContent = current.translationPlaceholder;
+  if (summaryResult.classList.contains('empty')) summaryResult.textContent = current.summaryPlaceholder;
   if (status.textContent !== 'Thinking…' && status.textContent !== '思考中…') status.textContent = current.ready;
 }
 
 function showAnswer(text) {
-  answer.textContent = text;
-  answer.classList.remove('empty');
+  const summaryMatch = text.match(/(?:^|\n)\s*(?:\*\*)?(?:简单)?总结\s*[:：]\s*(?:\*\*)?\s*/i);
+  if (!summaryMatch) {
+    translationResult.textContent = text;
+    summaryResult.textContent = t('summaryPlaceholder');
+    translationResult.classList.remove('empty');
+    summaryResult.classList.add('empty');
+    return;
+  }
+  const beforeSummary = text.slice(0, summaryMatch.index).replace(/^\s*(?:\*\*)?中文翻译\s*[:：]\s*(?:\*\*)?\s*/i, '').trim();
+  const summary = text.slice(summaryMatch.index + summaryMatch[0].length).replace(/\*\*\s*$/, '').trim();
+  translationResult.textContent = beforeSummary || t('translationPlaceholder');
+  summaryResult.textContent = summary || t('summaryPlaceholder');
+  translationResult.classList.remove('empty');
+  summaryResult.classList.remove('empty');
 }
 
 function renderSaved() {
