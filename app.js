@@ -54,7 +54,8 @@ function setLanguage(nextLanguage) {
 }
 
 function showAnswer(text) {
-  const summaryMatch = text.match(/(?:^|\n)\s*(?:\*\*)?(?:简单)?总结\s*[:：]\s*(?:\*\*)?\s*/i);
+  const cleanedText = text.replace(/\r\n/g, '\n');
+  const summaryMatch = cleanedText.match(/(?:^|\n)\s*(?:\*\*)?\s*(?:简要总结|简单总结|总结|simple\s+summary|summary)\s*[:：]\s*(?:\*\*)?\s*/i);
   if (!summaryMatch) {
     translationResult.textContent = text;
     summaryResult.textContent = t('summaryPlaceholder');
@@ -62,8 +63,8 @@ function showAnswer(text) {
     summaryResult.classList.add('empty');
     return;
   }
-  const beforeSummary = text.slice(0, summaryMatch.index).replace(/^\s*(?:\*\*)?中文翻译\s*[:：]\s*(?:\*\*)?\s*/i, '').trim();
-  const summary = text.slice(summaryMatch.index + summaryMatch[0].length).replace(/\*\*\s*$/, '').trim();
+  const beforeSummary = cleanedText.slice(0, summaryMatch.index).replace(/^\s*(?:\*\*)?\s*(?:中文翻译|Chinese translation)\s*[:：]\s*(?:\*\*)?\s*/i, '').trim();
+  const summary = cleanedText.slice(summaryMatch.index + summaryMatch[0].length).replace(/\*\*\s*$/, '').trim();
   translationResult.textContent = beforeSummary || t('translationPlaceholder');
   summaryResult.textContent = summary || t('summaryPlaceholder');
   translationResult.classList.remove('empty');

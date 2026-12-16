@@ -33,8 +33,8 @@ async function requestWithKey(key, text, secondVersion) {
         {
           role: 'user',
           content: secondVersion
-            ? `Give a second, clearer version for the same original text below. Keep the Chinese translation and simple summary together, use different easy-to-understand wording, and do not talk about this instruction or the previous answer.\n\nOriginal text:\n${text}`
-            : `Translate and summarize this text:\n\n${text}`,
+            ? `Give a second, clearer version for the same original text below. Return exactly two sections, without Markdown: first use the heading 中文翻译： for the Chinese translation, then use the heading 简要总结： for a short, easy-to-understand Chinese summary. Use different wording and do not talk about this instruction or the previous answer.\n\nOriginal text:\n${text}`
+            : `Translate and summarize this text. Return exactly two sections, without Markdown: first use the heading 中文翻译： for the Chinese translation, then use the heading 简要总结： for a short, easy-to-understand Chinese summary.\n\nText:\n${text}`,
         },
       ],
     }),
